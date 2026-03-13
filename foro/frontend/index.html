@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Muro — Foro Público</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --surface2: #1e1e1e;
+      --border: #2a2a2a;
+      --accent: #e8d5a3;
+      --accent2: #c9a96e;
+      --text: #f0ece4;
+      --text-muted: #7a7570;
+      --error: #e07070;
+      --success: #7ecb9a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: rgba(13,13,13,0.95);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    .logo span { color: var(--text-muted); font-weight: 700; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+    }
+    .user-badge {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 20px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .btn-logout {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .btn-logout:hover { border-color: var(--error); color: var(--error); }
+
+    /* ── LAYOUT ── */
+    .app { max-width: 760px; margin: 0 auto; padding: 60px 20px; }
+
+    /* ── AUTH VIEWS ── */
+    .auth-container {
+      max-width: 400px;
+      margin: 80px auto;
+      padding: 0 20px;
+    }
+
+    .auth-header { text-align: center; margin-bottom: 48px; }
+    .auth-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .auth-header p { color: var(--text-muted); font-size: 0.9rem; letter-spacing: 0.04em; }
+
+    .auth-tabs {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 32px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .auth-tab.active {
+      background: var(--surface2);
+      color: var(--accent);
+    }
+
+    .auth-form { display: flex; flex-direction: column; gap: 16px; }
+
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .field input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 12px 16px;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus { border-color: var(--accent2); }
+    .field input::placeholder { color: var(--text-muted); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0d0d0d;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+    .msg.error { background: rgba(224,112,112,0.1); color: var(--error); border: 1px solid rgba(224,112,112,0.2); }
+    .msg.success { background: rgba(126,203,154,0.1); color: var(--success); border: 1px solid rgba(126,203,154,0.2); }
+
+    /* ── WALL VIEW ── */
+    .wall-header { margin-bottom: 48px; }
+    .wall-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .wall-header p { color: var(--text-muted); font-size: 0.88rem; }
+
+    /* Compose */
+    .compose {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 48px;
+    }
+    .compose textarea {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      resize: none;
+      outline: none;
+      min-height: 80px;
+      line-height: 1.6;
+    }
+    .compose textarea::placeholder { color: var(--text-muted); }
+    .compose-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .char-count { font-size: 0.8rem; color: var(--text-muted); }
+    .char-count.warn { color: var(--error); }
+    .btn-post {
+      background: var(--accent);
+      color: #0d0d0d;
+      border: none;
+      padding: 9px 24px;
+      border-radius: 20px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      transition: all 0.2s;
+    }
+    .btn-post:hover { background: var(--accent2); }
+    .btn-post:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Posts */
+    .posts-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .posts-list { display: flex; flex-direction: column; gap: 2px; }
+
+    .post {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      animation: fadeIn 0.3s ease;
+      position: relative;
+    }
+    .post:hover { border-color: #333; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .post-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .post-author { font-weight: 500; font-size: 0.9rem; color: var(--accent); }
+    .post-date { font-size: 0.78rem; color: var(--text-muted); margin-left: auto; }
+    .post-content { font-size: 0.95rem; line-height: 1.65; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+
+    .btn-delete {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      opacity: 0;
+      transition: all 0.2s;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+    .post:hover .btn-delete { opacity: 1; }
+    .btn-delete:hover { color: var(--error); background: rgba(224,112,112,0.1); }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.4; }
+    .empty-state p { font-size: 0.9rem; }
+
+    .loading { text-align: center; padding: 40px; color: var(--text-muted); font-size: 0.9rem; }
+
+    /* Decorative line */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      header { padding: 16px 20px; }
+      .logo { font-size: 1.3rem; }
+      .auth-header h1 { font-size: 2.2rem; }
+    }
+
+    /* hidden */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">El<span>Muro</span></div>
+  <div class="header-right" id="headerUser" style="display:none">
+    <span class="user-badge" id="headerUsername"></span>
+    <button class="btn-logout" onclick="logout()">Salir</button>
+  </div>
+</header>
+
+<!-- ── AUTH VIEW ── -->
+<div id="authView" class="auth-container">
+  <div class="auth-header">
+    <h1>El Muro</h1>
+    <p>Foro público · Di lo que piensas</p>
+  </div>
+
+  <div class="auth-tabs">
+    <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Iniciar sesión</button>
+    <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Registrarse</button>
+  </div>
+
+  <!-- Login -->
+  <div id="loginForm" class="auth-form">
+    <div class="field">
+      <label>Usuario</label>
+      <input type="text" id="loginUser" placeholder="tu_usuario" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <div id="loginMsg"></div>
+    <button class="btn-primary" onclick="login()">Entrar</button>
+  </div>
+
+  <!-- Register -->
+  <div id="registerForm" class="auth-form hidden">
+    <div class="field">
+      <label>Usuario</label>
+      <input type="text" id="regUser" placeholder="elige_un_nombre" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="regPass" placeholder="mínimo 6 caracteres" autocomplete="new-password" />
+    </div>
+    <div id="registerMsg"></div>
+    <button class="btn-primary" onclick="register()">Crear cuenta</button>
+  </div>
+</div>
+
+<!-- ── WALL VIEW ── -->
+<div id="wallView" class="app hidden">
+  <div class="wall-header">
+    <h2>El Muro</h2>
+    <p>Mensajes públicos · Todos pueden leer</p>
+  </div>
+
+  <div class="compose">
+    <textarea id="postContent" placeholder="¿Qué quieres decir hoy?" maxlength="500" oninput="updateCharCount()"></textarea>
+    <div class="compose-footer">
+      <span class="char-count" id="charCount">0 / 500</span>
+      <button class="btn-post" onclick="publishPost()">Publicar</button>
+    </div>
+    <div id="postMsg" style="margin-top:10px"></div>
+  </div>
+
+  <div class="posts-label" id="postsLabel">Cargando mensajes...</div>
+  <div class="posts-list" id="postsList"></div>
+</div>
+
+<script>
+  const API = '';
+  let currentUser = null;
+  let authToken = null;
+
+  // ── INIT ───────────────────────────────────────────────────────────────────
+  function init() {
+    const saved = localStorage.getItem('foro_token');
+    const savedUser = localStorage.getItem('foro_user');
+    if (saved && savedUser) {
+      authToken = saved;
+      currentUser = savedUser;
+      showWall();
+    } else {
+      showAuth();
+    }
+
+    // Enter key handlers
+    document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    document.getElementById('loginUser').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    document.getElementById('regPass').addEventListener('keydown', e => { if (e.key === 'Enter') register(); });
+  }
+
+  // ── TABS ───────────────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+  }
+
+  // ── AUTH ───────────────────────────────────────────────────────────────────
+  async function login() {
+    const username = document.getElementById('loginUser').value.trim();
+    const password = document.getElementById('loginPass').value;
+    const msgEl = document.getElementById('loginMsg');
+
+    msgEl.innerHTML = '';
+    if (!username || !password) return showMsg(msgEl, 'error', 'Rellena todos los campos');
+
+    try {
+      const res = await fetch(`${API}/api/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return showMsg(msgEl, 'error', data.error);
+      saveSession(data.token, data.username);
+      showWall();
+    } catch {
+      showMsg(msgEl, 'error', 'Error de conexión');
+    }
+  }
+
+  async function register() {
+    const username = document.getElementById('regUser').value.trim();
+    const password = document.getElementById('regPass').value;
+    const msgEl = document.getElementById('registerMsg');
+
+    msgEl.innerHTML = '';
+    if (!username || !password) return showMsg(msgEl, 'error', 'Rellena todos los campos');
+
+    try {
+      const res = await fetch(`${API}/api/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return showMsg(msgEl, 'error', data.error);
+      saveSession(data.token, data.username);
+      showWall();
+    } catch {
+      showMsg(msgEl, 'error', 'Error de conexión');
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('foro_token');
+    localStorage.removeItem('foro_user');
+    authToken = null;
+    currentUser = null;
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('regUser').value = '';
+    document.getElementById('regPass').value = '';
+    showAuth();
+  }
+
+  function saveSession(token, username) {
+    authToken = token;
+    currentUser = username;
+    localStorage.setItem('foro_token', token);
+    localStorage.setItem('foro_user', username);
+  }
+
+  // ── VIEWS ──────────────────────────────────────────────────────────────────
+  function showAuth() {
+    document.getElementById('authView').classList.remove('hidden');
+    document.getElementById('wallView').classList.add('hidden');
+    document.getElementById('headerUser').style.display = 'none';
+  }
+
+  function showWall() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('wallView').classList.remove('hidden');
+    document.getElementById('headerUser').style.display = 'flex';
+    document.getElementById('headerUsername').textContent = currentUser;
+    loadPosts();
+  }
+
+  // ── POSTS ──────────────────────────────────────────────────────────────────
+  async function loadPosts() {
+    const label = document.getElementById('postsLabel');
+    const list = document.getElementById('postsList');
+    label.textContent = 'Cargando mensajes...';
+    list.innerHTML = '';
+
+    try {
+      const res = await fetch(`${API}/api/posts`);
+      const posts = await res.json();
+
+      label.textContent = posts.length === 0 ? '' : `${posts.length} mensaje${posts.length !== 1 ? 's' : ''}`;
+
+      if (posts.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">💬</div>
+            <p>Sé el primero en publicar algo</p>
+          </div>`;
+        return;
+      }
+
+      posts.forEach(p => list.appendChild(renderPost(p)));
+    } catch {
+      label.textContent = 'Error al cargar mensajes';
+    }
+  }
+
+  function renderPost(post) {
+    const el = document.createElement('div');
+    el.className = 'post';
+    el.id = `post-${post.id}`;
+
+    const isOwn = post.author === currentUser;
+    const initial = post.author[0].toUpperCase();
+    const date = formatDate(post.createdAt);
+
+    el.innerHTML = `
+      <div class="post-meta">
+        <div class="post-avatar">${initial}</div>
+        <span class="post-author">${escapeHtml(post.author)}</span>
+        <span class="post-date">${date}</span>
+      </div>
+      <div class="post-content">${escapeHtml(post.content)}</div>
+      ${isOwn ? `<button class="btn-delete" onclick="deletePost('${post.id}')" title="Eliminar">✕</button>` : ''}
+    `;
+    return el;
+  }
+
+  async function publishPost() {
+    const content = document.getElementById('postContent').value.trim();
+    const msgEl = document.getElementById('postMsg');
+    msgEl.innerHTML = '';
+
+    if (!content) return;
+
+    try {
+      const res = await fetch(`${API}/api/posts`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({ content })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (res.status === 403) { logout(); return; }
+        return showMsg(msgEl, 'error', data.error);
+      }
+
+      document.getElementById('postContent').value = '';
+      updateCharCount();
+
+      // Prepend new post
+      const list = document.getElementById('postsList');
+      const emptyState = list.querySelector('.empty-state');
+      if (emptyState) list.innerHTML = '';
+
+      list.insertBefore(renderPost(data), list.firstChild);
+
+      const label = document.getElementById('postsLabel');
+      const count = list.querySelectorAll('.post').length;
+      label.textContent = `${count} mensaje${count !== 1 ? 's' : ''}`;
+    } catch {
+      showMsg(msgEl, 'error', 'Error al publicar');
+    }
+  }
+
+  async function deletePost(id) {
+    try {
+      const res = await fetch(`${API}/api/posts/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${authToken}` }
+      });
+      if (!res.ok) return;
+
+      const el = document.getElementById(`post-${id}`);
+      if (el) el.remove();
+
+      const list = document.getElementById('postsList');
+      const count = list.querySelectorAll('.post').length;
+      const label = document.getElementById('postsLabel');
+
+      if (count === 0) {
+        list.innerHTML = `<div class="empty-state"><div class="icon">💬</div><p>Sé el primero en publicar algo</p></div>`;
+        label.textContent = '';
+      } else {
+        label.textContent = `${count} mensaje${count !== 1 ? 's' : ''}`;
+      }
+    } catch { /* silent */ }
+  }
+
+  // ── HELPERS ────────────────────────────────────────────────────────────────
+  function updateCharCount() {
+    const len = document.getElementById('postContent').value.length;
+    const el = document.getElementById('charCount');
+    el.textContent = `${len} / 500`;
+    el.classList.toggle('warn', len > 450);
+  }
+
+  function showMsg(el, type, text) {
+    el.innerHTML = `<div class="msg ${type}">${text}</div>`;
+  }
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    const now = new Date();
+    const diff = (now - d) / 1000;
+    if (diff < 60) return 'ahora mismo';
+    if (diff < 3600) return `hace ${Math.floor(diff / 60)} min`;
+    if (diff < 86400) return `hace ${Math.floor(diff / 3600)} h`;
+    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  init();
+</script>
+</body>
+</html>

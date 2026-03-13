@@ -1,0 +1,40 @@
+{
+  "users": [
+    {
+      "id": "b6c2caf1-0d88-4982-813a-6ad0a749e9d4",
+      "username": "qwerty",
+      "password": "$2b$12$JoaCE.IxoaRy60Juv0YjZugIurdVtCSazGdElK3yhDTpwGwV5YQUK",
+      "createdAt": "2026-03-13T11:29:27.147848+00:00"
+    },
+    {
+      "id": "0d59b322-3585-4f8c-9735-62e58e6fce4b",
+      "username": "victor",
+      "password": "$2b$12$EhWD5p3maM1iIaPf14eCneM427tp7V2vLwFuYfQpkSdXdXbQY99xq",
+      "createdAt": "2026-03-13T11:31:26.749958+00:00"
+    },
+    {
+      "id": "a3fb9e10-8ea6-4bc6-b4e3-2e1c5c677870",
+      "username": "albert",
+      "password": "$2b$12$Vbvz0qp2TssxZOr2ssfOD.e3ewVactrWHT/akHc1RVFUmEkBSOCiu",
+      "createdAt": "2026-03-13T11:34:13.872700+00:00"
+    },
+    {
+      "id": "04d77e83-f7bf-49f5-ba62-cc9088a44a33",
+      "username": "1234567890",
+      "password": "$2b$12$Ya8k0itk/995voK47N219.J4ViHHmPlzJ.UhX1yRLpSbocK4nyXq2",
+      "createdAt": "2026-03-13T11:46:00.084390+00:00"
+    },
+    {
+      "id": "dca7e46c-4d69-477a-b348-8aaec08f4eaa",
+      "username": "orest",
+      "password": "$2b$12$YsLKMlr2EOU2fruqRAERJ.g63cPahZS0H21Xerc2aJMOEj9sskZLy",
+      "createdAt": "2026-03-13T11:59:03.161550+00:00"
+    },
+    {
+      "id": "6add103a-83bf-41cd-941f-c027797e5fb0",
+      "username": "Or3st",
+      "password": "$2b$12$3edmgCUbwB7Qfazfq6b2SO.D8IUq/5gOJlto3owAw5.pzZ10ZglQ6",
+      "createdAt": "2026-03-13T12:02:20.636846+00:00"
+    }
+  ]
+}
